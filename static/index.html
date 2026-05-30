@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Hotel Management</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+<!-- ============ LOGIN SCREEN ============ -->
+<!-- Shown first; hidden after successful login -->
+<div id="login-screen">
+  <div class="login-box">
+    <h1>🏨 Hotel Management</h1>
+    <p class="login-subtitle">Sign in to continue</p>
+
+    <input id="l-email"    type="email"    placeholder="Email" />
+    <input id="l-password" type="password" placeholder="Password" />
+    <button id="login-btn" onclick="doLogin()">Sign In</button>
+    <p id="login-error" class="login-error"></p>
+  </div>
+</div>
+
+
+<!-- ============ MAIN APP (hidden until logged in) ============ -->
+<div id="main-app" style="display:none">
+
+  <!-- Header bar -->
+  <header>
+    <span class="header-title">🏨 Hotel Management</span>
+    <div class="header-right">
+      <span id="header-user"></span>
+      <button class="btn-logout" onclick="doLogout()">Logout</button>
+    </div>
+  </header>
+
+  <!-- Navigation tabs -->
+  <nav>
+    <button onclick="showSection('users')"      class="active" id="tab-users">Users</button>
+    <button onclick="showSection('guests')"               id="tab-guests">Guests</button>
+    <button onclick="showSection('roomtypes')"            id="tab-roomtypes">Room Types</button>
+    <button onclick="showSection('rooms')"                id="tab-rooms">Rooms</button>
+    <button onclick="showSection('bookings')"             id="tab-bookings">Bookings</button>
+    <button onclick="showSection('payments')"             id="tab-payments">Payments</button>
+  </nav>
+
+
+  <!-- ============ USERS SECTION ============ -->
+  <div id="section-users" class="section active">
+    <h2>Users (Staff)</h2>
+
+    <div class="form-box">
+      <h3>Add User</h3>
+      <input id="u-name"     type="text"     placeholder="Full Name" />
+      <input id="u-email"    type="email"    placeholder="Email" />
+      <input id="u-pass"     type="password" placeholder="Password" />
+      <select id="u-role">
+        <option value="admin">Admin</option>
+        <option value="receptionist">Receptionist</option>
+      </select>
+      <button onclick="addUser()">Add User</button>
+    </div>
+
+    <table>
+      <thead>
+        <tr><th>ID</th><th>Name</th><th>Email</th><th>Role</th><th>Created</th><th>Action</th></tr>
+      </thead>
+      <tbody id="users-table"></tbody>
+    </table>
+  </div>
+
+
+  <!-- ============ GUESTS SECTION ============ -->
+  <div id="section-guests" class="section">
+    <h2>Guests</h2>
+
+    <div class="form-box">
+      <h3>Add Guest</h3>
+      <input id="g-name"  type="text" placeholder="Full Name" />
+      <input id="g-phone" type="text" placeholder="Phone" />
+      <input id="g-email" type="text" placeholder="Email" />
+      <input id="g-addr"  type="text" placeholder="Address" />
+      <input id="g-nid"   type="text" placeholder="NID / Passport" />
+      <button onclick="addGuest()">Add Guest</button>
+    </div>
+
+    <table>
+      <thead>
+        <tr><th>ID</th><th>Name</th><th>Phone</th><th>Email</th><th>NID/Passport</th><th>Action</th></tr>
+      </thead>
+      <tbody id="guests-table"></tbody>
+    </table>
+  </div>
+
+
+  <!-- ============ ROOM TYPES SECTION ============ -->
+  <div id="section-roomtypes" class="section">
+    <h2>Room Types</h2>
+
+    <div class="form-box">
+      <h3>Add Room Type</h3>
+      <input id="rt-name"  type="text"   placeholder="Type Name (e.g. Single)" />
+      <input id="rt-price" type="number" placeholder="Price per Night" />
+      <input id="rt-cap"   type="number" placeholder="Max Capacity" />
+      <button onclick="addRoomType()">Add Room Type</button>
+    </div>
+
+    <table>
+      <thead>
+        <tr><th>ID</th><th>Name</th><th>Price/Night</th><th>Max Capacity</th><th>Action</th></tr>
+      </thead>
+      <tbody id="roomtypes-table"></tbody>
+    </table>
+  </div>
+
+
+  <!-- ============ ROOMS SECTION ============ -->
+  <div id="section-rooms" class="section">
+    <h2>Rooms</h2>
+
+    <div class="form-box">
+      <h3>Add Room</h3>
+      <input id="r-number" type="text"   placeholder="Room Number (e.g. 101)" />
+      <input id="r-floor"  type="number" placeholder="Floor" />
+      <select id="r-status">
+        <option value="available">Available</option>
+        <option value="occupied">Occupied</option>
+        <option value="maintenance">Maintenance</option>
+      </select>
+      <select id="r-typeid">
+        <option value="">-- Select Room Type --</option>
+      </select>
+      <button onclick="addRoom()">Add Room</button>
+    </div>
+
+    <table>
+      <thead>
+        <tr><th>ID</th><th>Room No</th><th>Floor</th><th>Status</th><th>Room Type</th><th>Action</th></tr>
+      </thead>
+      <tbody id="rooms-table"></tbody>
+    </table>
+  </div>
+
+
+  <!-- ============ BOOKINGS SECTION ============ -->
+  <div id="section-bookings" class="section">
+    <h2>Bookings</h2>
+
+    <div class="form-box">
+      <h3>Add Booking</h3>
+      <input id="b-checkin"  type="date"   placeholder="Check-in Date" />
+      <input id="b-checkout" type="date"   placeholder="Check-out Date" />
+      <input id="b-amount"   type="number" placeholder="Total Amount" />
+      <select id="b-status">
+        <option value="confirmed">Confirmed</option>
+        <option value="cancelled">Cancelled</option>
+        <option value="completed">Completed</option>
+      </select>
+      <select id="b-guestid">
+        <option value="">-- Select Guest --</option>
+      </select>
+      <select id="b-roomid">
+        <option value="">-- Select Room --</option>
+      </select>
+      <select id="b-userid">
+        <option value="">-- Select Staff --</option>
+      </select>
+      <button onclick="addBooking()">Add Booking</button>
+    </div>
+
+    <table>
+      <thead>
+        <tr><th>ID</th><th>Check In</th><th>Check Out</th><th>Amount</th><th>Status</th><th>Guest</th><th>Room No</th><th>Action</th></tr>
+      </thead>
+      <tbody id="bookings-table"></tbody>
+    </table>
+  </div>
+
+
+  <!-- ============ PAYMENTS SECTION ============ -->
+  <div id="section-payments" class="section">
+    <h2>Payments</h2>
+
+    <div class="form-box">
+      <h3>Add Payment</h3>
+      <input id="p-amount"    type="number" placeholder="Amount" />
+      <select id="p-method">
+        <option value="cash">Cash</option>
+        <option value="card">Card</option>
+        <option value="mobile">Mobile Banking</option>
+      </select>
+      <input id="p-date"      type="date"   placeholder="Payment Date" />
+      <select id="p-status">
+        <option value="paid">Paid</option>
+        <option value="pending">Pending</option>
+        <option value="refunded">Refunded</option>
+      </select>
+      <select id="p-bookingid">
+        <option value="">-- Select Booking --</option>
+      </select>
+      <button onclick="addPayment()">Add Payment</button>
+    </div>
+
+    <table>
+      <thead>
+        <tr><th>ID</th><th>Amount</th><th>Method</th><th>Date</th><th>Status</th><th>Booking</th><th>Action</th></tr>
+      </thead>
+      <tbody id="payments-table"></tbody>
+    </table>
+  </div>
+
+</div><!-- end #main-app -->
+
+
+<!-- Load order matters: config → auth → nav → feature files -->
+<script src="js/config.js"></script>
+<script src="js/auth.js"></script>
+<script src="js/nav.js"></script>
+<script src="js/users.js"></script>
+<script src="js/guests.js"></script>
+<script src="js/room-types.js"></script>
+<script src="js/rooms.js"></script>
+<script src="js/bookings.js"></script>
+<script src="js/payments.js"></script>
+</body>
+</html>
